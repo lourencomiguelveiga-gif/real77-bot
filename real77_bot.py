@@ -724,8 +724,10 @@ class Real77Bot(commands.Bot):
         self.add_view(ViewTicketUsuario())
         self.add_view(ViewTicketStaff())
         self.add_view(ViewPainelSet77())
+        self.add_view(ViewAprovarSet77())
         self.add_view(ViewHierarquia77())
         await self.tree.sync()
+
 
 bot = Real77Bot()
 
