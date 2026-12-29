@@ -1022,4 +1022,5 @@ async def msg_organizar_cargos(ctx: commands.Context):
         await ctx.send(f"❌ Erro ao organizar cargos: `{e}`")
 
 if __name__ == "__main__":
-    bot.run("MTU4NzQ2ODYzODcyNDY5MDA5NA.GQBPQ4.77HbzBC1LZ45k2rmQRpx0p7Sc3Wxl-3f_11sF0")
+    threading.Thread(target=_manter_porta_render, daemon=True).start()
+    bot.run(os.getenv("DISCORD_TOKEN"))
