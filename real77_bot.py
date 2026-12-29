@@ -186,7 +186,7 @@ class ModalNomeID77(discord.ui.Modal, title="📋 Registro — 7 Double Seven 7"
             ephemeral=True
         )
 
-cclass ViewAprovarSet77(discord.ui.View):
+class ViewAprovarSet77(discord.ui.View):
     def __init__(self, user_id: int = 0, nome: str = "", id_jogo: str = "", cargo_nome: str = ""):
         super().__init__(timeout=None)
         self.user_id = user_id
