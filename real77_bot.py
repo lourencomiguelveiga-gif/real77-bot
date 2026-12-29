@@ -186,7 +186,7 @@ class ModalNomeID77(discord.ui.Modal, title="📋 Registro — 7 Double Seven 7"
             ephemeral=True
         )
 
-class ViewAprovarSet77(discord.ui.View):
+cclass ViewAprovarSet77(discord.ui.View):
     def __init__(self, user_id: int = 0, nome: str = "", id_jogo: str = "", cargo_nome: str = ""):
         super().__init__(timeout=None)
         self.user_id = user_id
@@ -194,32 +194,53 @@ class ViewAprovarSet77(discord.ui.View):
         self.id_jogo = id_jogo
         self.cargo_nome = cargo_nome
 
+    def _extrair_dados(self, message: discord.Message):
+        if self.user_id and self.cargo_nome:
+            return self.user_id, self.nome, self.id_jogo, self.cargo_nome
+        desc = message.embeds[0].description if message.embeds else ""
+        uid, nome, id_j, cargo = 0, "", "", ""
+        for linha in desc.splitlines():
+            if "Jogador:" in linha and "`" in linha:
+                uid = int(linha.split("`")[1])
+            elif "Nome:" in linha and "`" in linha:
+                nome = linha.split("`")[1]
+            elif "ID:" in linha and "`" in linha:
+                id_j = linha.split("`")[1]
+            elif "Cargo:" in linha and "`" in linha:
+                cargo = linha.split("`")[1]
+        return uid, nome, id_j, cargo
+
     @discord.ui.button(label="✅ Aprovar Set", style=discord.ButtonStyle.success, custom_id="r77_aprovar_set")
     async def aprovar(self, interaction: discord.Interaction, button: discord.ui.Button):
-        membro = interaction.guild.get_member(self.user_id)
+        await interaction.response.defer(ephemeral=True)
+        uid, nome, id_jogo, cargo_nome = self._extrair_dados(interaction.message)
+        membro = interaction.guild.get_member(uid)
         if not membro:
-            await interaction.response.send_message("❌ Membro já não está no servidor.", ephemeral=True)
+            await interaction.followup.send("❌ Membro não encontrado (ativa o **SERVER MEMBERS INTENT** no portal do bot).", ephemeral=True)
             return
 
-        role = discord.utils.get(interaction.guild.roles, name=self.cargo_nome)
+        role = discord.utils.get(interaction.guild.roles, name=cargo_nome)
         if role:
-            await membro.add_roles(role)
+            try:
+                await membro.add_roles(role)
+            except Exception:
+                pass
 
         cargo_recruta = discord.utils.get(interaction.guild.roles, name="🌱・Recruta em Teste")
-        if cargo_recruta and self.cargo_nome != "🌱・Recruta em Teste" and cargo_recruta in membro.roles:
+        if cargo_recruta and cargo_nome != "🌱・Recruta em Teste" and cargo_recruta in membro.roles:
             try:
                 await membro.remove_roles(cargo_recruta)
             except Exception:
                 pass
 
-        tag = TAGS_CARGO_SET.get(self.cargo_nome, "[77]")
-        novo_nick = f"{tag} {self.nome} • {self.id_jogo}"[:32]
+        tag = TAGS_CARGO_SET.get(cargo_nome, "[77]")
+        novo_nick = f"{tag} {nome} • {id_jogo}"[:32]
         aviso_nick = f"Nick alterado para **`{novo_nick}`**"
 
         try:
             await membro.edit(nick=novo_nick)
         except discord.Forbidden:
-            aviso_nick = f"⚠️ Como {membro.mention} é o Dono/Cargo Superior ao bot, o Discord bloqueia mudar o nick automaticamente (copia: `{novo_nick}`)."
+            aviso_nick = f"⚠️ Cargo do jogador acima do bot — copia o nick manualmente: `{novo_nick}`"
         except Exception:
             aviso_nick = f"⚠️ Não foi possível alterar o nick automaticamente (`{novo_nick}`)."
 
@@ -228,17 +249,17 @@ class ViewAprovarSet77(discord.ui.View):
         embed_ok.title = "✅ SET APROVADO • 7 DOUBLE SEVEN 7"
         embed_ok.add_field(name="Aprovado por", value=interaction.user.mention, inline=False)
         await interaction.message.edit(embed=embed_ok, view=None)
-        await interaction.response.send_message(f"✅ Set aprovado para {membro.mention}!\n{aviso_nick}", ephemeral=True)
+        await interaction.followup.send(f"✅ Set aprovado para {membro.mention}!\n{aviso_nick}", ephemeral=True)
 
     @discord.ui.button(label="❌ Recusar Set", style=discord.ButtonStyle.danger, custom_id="r77_recusar_set")
     async def recusar(self, interaction: discord.Interaction, button: discord.ui.Button):
+        await interaction.response.defer(ephemeral=True)
         embed_no = interaction.message.embeds[0]
         embed_no.color = 0xE74C3C
         embed_no.title = "❌ SET RECUSADO • 7 DOUBLE SEVEN 7"
         embed_no.add_field(name="Recusado por", value=interaction.user.mention, inline=False)
         await interaction.message.edit(embed=embed_no, view=None)
-        await interaction.response.send_message("❌ Solicitação recusada.", ephemeral=True)
-
+        await interaction.followup.send("❌ Solicitação recusada.", ephemeral=True)
 class SelectRecrutador(discord.ui.Select):
     def __init__(self, recrutadores: list[discord.Member]):
         options = [
