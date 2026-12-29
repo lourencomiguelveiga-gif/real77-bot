@@ -1038,4 +1038,4 @@ def _manter_porta_render():
 
 if __name__ == "__main__":
     threading.Thread(target=_manter_porta_render, daemon=True).start()
-    bot.run(os.getenv(""))
+    bot.run(os.getenv("DISCORD_TOKEN"))
