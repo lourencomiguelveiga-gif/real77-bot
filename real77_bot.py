@@ -1,4 +1,6 @@
-import io
+import os
+import threading
+from http.server import HTTPServer, BaseHTTPRequestHandler
 import asyncio
 import discord
 from discord import app_commands
@@ -1020,6 +1022,19 @@ async def msg_organizar_cargos(ctx: commands.Context):
         await ctx.send(f"✅ **TODOS OS {len(cargos_77_ordenados)} CARGOS 77 ORGANIZADOS!** (`👑・Fundador 77` no topo e `⚠️・Advertência` no fundo)")
     except Exception as e:
         await ctx.send(f"❌ Erro ao organizar cargos: `{e}`")
+
+class _HealthHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b"Real 77 Online")
+
+    def log_message(self, format, *args):
+        pass
+
+def _manter_porta_render():
+    port = int(os.environ.get("PORT", 10000))
+    HTTPServer(("0.0.0.0", port), _HealthHandler).serve_forever()
 
 if __name__ == "__main__":
     threading.Thread(target=_manter_porta_render, daemon=True).start()
